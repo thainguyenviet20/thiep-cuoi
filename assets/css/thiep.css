@@ -1284,6 +1284,16 @@ body { overflow: hidden; background: #fff; }
 }
 .mcard-preview .rsvp-guest-intro .rsvp-intro-text { margin-top: 6px; color: var(--label-secondary); font-size: 13px; line-height: 20px; }
 .mcard-preview .rsvp-guest-intro .rsvp-intro-saved { margin-top: 4px; }
+/* Dòng nhắc khi bắt buộc xác nhận xong mới xem thiệp */
+.mcard-preview .rsvp-gate-note {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(var(--label-primary-rgb), .05);
+  color: var(--label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.mcard-preview .rsvp-guest-intro .rsvp-gate-note { margin-top: 8px; }
 .mcard-preview .rsvp-answer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mcard-preview .rsvp-answer-btn {
   display: flex;

@@ -128,6 +128,12 @@ window.THIEP_CONFIG = {
     withoutCode: 'form',
     // Khách chưa trả lời thì tự hiện bảng xác nhận ngay sau màn mở đầu
     autoOpen: true,
+    // Bắt buộc xác nhận xong mới xem tiếp thiệp: bảng tự hiện sau màn mở đầu, không có nút đóng cho tới khi gửi xong.
+    // khach = link riêng có mã, phuHuynh = thiệp phụ huynh, form = link chung (form đầy đủ). Đặt false để khách đóng được.
+    // Không chặn khách khi có trục trặc: link sai mã hoặc lỗi mạng thì bảng tự đóng; gửi thất bại thì nút đóng hiện lại.
+    required: { khach: true, phuHuynh: true, form: true },
+    // Dòng nhắc trên bảng khi bắt buộc (thiệp phụ huynh dùng parentScreen.requiredNote)
+    requiredNote: 'Bạn xác nhận giúp chúng mình trước nhé, gửi xong là xem được toàn bộ thiệp.\nĐổi ý thì sửa lại lúc nào cũng được.',
     // Hỏi nhanh sau khi khách bấm Sẽ đến. Câu xe chỉ hỏi nhóm trong questions.nhom.carGroups.
     quick: { xe: true, donDau: true },
     // Chữ trên bảng xác nhận của link riêng. {so} = cột Số người mời trong bảng tính.
@@ -150,6 +156,7 @@ window.THIEP_CONFIG = {
     parentScreen: {
       greeting: 'Trân trọng kính mời',
       intro: 'Quý khách xác nhận giúp gia đình để chúng tôi chuẩn bị chu đáo.',
+      requiredNote: 'Kính mong Quý khách xác nhận trước, gửi xong là xem được toàn bộ thiệp.\nĐổi ý vẫn sửa lại được.',
       nameLabel: 'Tên Quý khách',
       nameHint: 'Ví dụ: Bác Hùng, Cô Lan, Gia đình chú Tư.',
       namePlaceholder: 'Tên Quý khách',

@@ -741,7 +741,8 @@
   }
 
   // auto: true khi thiệp tự mở bảng xác nhận sau màn mở đầu (đóng lại thì tự cuộn tiếp)
-  function openRsvp(auto) {
+  // gate: true khi bắt buộc xác nhận (rsvp.required): bảng khoá, không có nút đóng cho tới khi gửi xong
+  function openRsvp(auto, gate) {
     if (popup) return;
     autoOpenDone = true;
     var r = C.rsvp;
@@ -767,7 +768,8 @@
     var stack = h('div', { class: 'popup-stack bg_theme_stone ft-noto-serif' }, wrapper);
     closeBtn.addEventListener('click', closeRsvp);
 
-    popup = { stack: stack, wrapper: wrapper, inner: inner, body: body, closing: false, auto: auto === true };
+    popup = { stack: stack, wrapper: wrapper, inner: inner, body: body, closing: false, auto: auto === true, gate: gate === true, locked: false, closeBtn: closeBtn };
+    setLocked(gate === true);
     if (mode === 'khach') {
       showGuestScreen();
     } else if (mode === 'phuHuynh') {
@@ -783,7 +785,7 @@
   }
 
   function closeRsvp() {
-    if (!popup || popup.closing) return;
+    if (!popup || popup.closing || popup.locked) return;
     var p = popup;
     p.closing = true;
     var done = false;
@@ -799,6 +801,23 @@
     p.wrapper.classList.add('is-closing');
     p.wrapper.addEventListener('animationend', finish);
     setTimeout(finish, 450);
+  }
+
+  // Khoá bảng xác nhận bắt buộc: ẩn nút đóng. Mở khoá khi khách đã gửi xong, hoặc khi không gửi được
+  // (lỗi mạng, link sai) để khách không bị kẹt ngoài thiệp.
+  function setLocked(on) {
+    if (!popup) return;
+    popup.locked = !!on;
+    popup.closeBtn.style.visibility = on ? 'hidden' : '';
+    popup.closeBtn.disabled = !!on;
+  }
+
+  // Dòng nhắc trên bảng đang khoá: xác nhận xong mới xem được thiệp
+  function gateNote(p, parent) {
+    if (!p.locked) return null;
+    var r = C.rsvp;
+    var text = parent ? (r.parentScreen || {}).requiredNote || r.requiredNote : r.requiredNote;
+    return text ? h('p', { class: 'rsvp-gate-note' }, lines(text)) : null;
   }
 
   // Các thẻ câu hỏi. start: câu trả lời điền sẵn. saved: lần gửi trước, để báo "gửi lại sẽ thay câu trả lời cũ".
@@ -900,6 +919,7 @@
     var form = h('form', { class: 'rsvp-form', novalidate: true, autocomplete: 'off' }, [
       h('div', { class: 'rsvp-card rsvp-card-intro' }, [
         h('p', { class: 'rsvp-intro-text' }, lines(r.popupSubtitle)),
+        gateNote(p, false),
         saved && saved.luc ? h('p', {
           class: 'rsvp-intro-saved',
           text: 'Bạn đã gửi xác nhận lúc ' + timeLabel(saved.luc) + '. Gửi lại sẽ thay câu trả lời cũ.'
@@ -908,7 +928,7 @@
       ]),
       cards.ten.el, cards.nhom.el, cards.thamDu.el, more,
       trap, formError, submit,
-      r.formUrl ? h('a', { class: 'rsvp-form-link', href: r.formUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Hoặc điền bằng Google Form' }) : null
+      r.formUrl && !p.gate ? h('a', { class: 'rsvp-form-link', href: r.formUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Hoặc điền bằng Google Form' }) : null
     ]);
 
     function missing() {
@@ -1012,8 +1032,9 @@
         sending = false;
         submit.disabled = false;
         submit.textContent = r.submitText;
+        if (popup === p) setLocked(false);
         formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.' +
-          (r.formUrl ? ' Hoặc điền bằng Google Form ở dưới.' : '');
+          (r.formUrl && !p.gate ? ' Hoặc điền bằng Google Form ở dưới.' : '');
       });
     });
 
@@ -1041,12 +1062,14 @@
       desc: (den ? r.thanksYes : r.thanksNo).split('{ten}').join(rec.ten),
       rows: rows,
       note: 'Muốn đổi ý, bạn bấm Sửa câu trả lời rồi gửi lại nhé.',
-      onEdit: function () { renderRsvpForm(rec, rec); }
+      onEdit: function () { renderRsvpForm(rec, rec); },
+      closeText: p.gate ? 'Xem thiệp' : null
     });
   }
 
   // Khung sau khi gửi: dấu tích, lời cảm ơn, bảng tóm tắt, nút Sửa câu trả lời và nút đóng
   function renderSummary(p, o) {
+    if (p === popup) setLocked(false);
     p.body.textContent = '';
     add(p.body, [
       h('div', { class: 'rsvp-thanks' }, [
@@ -1169,6 +1192,11 @@
     guest.fresh = true;
     if (guestNameEl) guestNameEl.textContent = guest.data && guest.data.ten ? guest.data.ten : guestName() || C.invitation.defaultGuest;
     refreshRsvpSection();
+    if (popup && popup.locked && rsvpMode() === 'khach' && guest.data && guest.data.traLoi) {
+      guest.waiters = [];
+      setLocked(false);
+      closeRsvp();
+    }
     var w = guest.waiters;
     guest.waiters = [];
     w.forEach(function (fn) { fn(); });
@@ -1191,16 +1219,39 @@
     }
   }
 
-  // Sau màn mở đầu: khách chưa trả lời thì tự mở bảng xác nhận
+  // Kiểu xác nhận này có bắt buộc không (rsvp.required). Cần web app thì mới gửi được.
+  function gateOn(mode) {
+    var r = C.rsvp || {};
+    return !!(r.required && r.required[mode] && r.endpoint && shown('rsvp'));
+  }
+
+  // Sau màn mở đầu: khách chưa trả lời thì tự mở bảng xác nhận.
+  // Bắt buộc xác nhận (rsvp.required) thì bảng khoá, gửi xong mới xem tiếp thiệp được.
   function maybeAutoOpen() {
     if (autoOpenDone || !openingDoneAt) return;
     if (popup) { autoOpenDone = true; return; }
     var r = C.rsvp || {};
     var mode = rsvpMode();
-    if (r.autoOpen === false || !shown('rsvp') || mode === 'none' || mode === 'form') { autoOpenDone = true; return; }
+    if (!shown('rsvp') || mode === 'none') { autoOpenDone = true; return; }
+    var gate = gateOn(mode);
+    if (!gate && (r.autoOpen === false || mode === 'form')) { autoOpenDone = true; return; }
+    if (mode === 'form') {
+      autoOpenDone = true;
+      if (!loadRsvp()) openRsvp(true, true);
+      return;
+    }
     if (mode === 'phuHuynh') {
       autoOpenDone = true;
-      if (!readStore(parentKey())) openRsvp(true);
+      if (!readStore(parentKey())) openRsvp(true, gate);
+      return;
+    }
+    if (gate) {
+      // Đã trả lời (theo bảng tính, hoặc lần trước trên máy này) thì thôi. Link sai, lỗi mạng thì không bắt.
+      // Web app chưa trả lời thì bảng hiện "Đang mở thiệp của bạn..." và khoá luôn, để khách không cuộn xem trước.
+      autoOpenDone = true;
+      if (guest.data && guest.data.traLoi) return;
+      if (guest.fresh && !guest.data) return;
+      openRsvp(true, true);
       return;
     }
     if (!guest.fresh) return;                              // chờ web app trả lời, guestChanged gọi lại
@@ -1349,12 +1400,20 @@
   // Link riêng: chưa tải xong thì báo đang tải, tải xong hiện bảng chọn hoặc câu trả lời đã gửi
   function showGuestScreen() {
     var S = C.rsvp.screen || {};
+    // Bảng tự mở để bắt buộc xác nhận mà không tải được khách (link sai, lỗi mạng): đóng lặng lẽ, thiệp hiện như bình thường
+    if (popup && popup.gate && (guest.state === 'missing' || (!guest.data && guest.state === 'error'))) {
+      setLocked(false);
+      closeRsvp();
+      return;
+    }
     if (guest.state === 'missing') {
+      setLocked(false);
       renderMessage(S.notFound || 'Không tìm thấy thông tin khách mời của link này.', null);
       return;
     }
     if (!guest.data) {
       if (guest.state === 'error') {
+        setLocked(false);
         renderMessage(S.loadError || 'Chưa tải được thông tin. Bạn kiểm tra mạng rồi thử lại nhé.', function () {
           guest.state = 'none';
           showGuestScreen();
@@ -1406,6 +1465,7 @@
       h('p', { class: 'rsvp-guest-name', text: g.ten || C.invitation.defaultGuest }),
       h('p', { class: 'rsvp-guest-event' }, lines(eventLine())),
       g.soNguoi > 1 ? h('p', { class: 'rsvp-guest-people', text: (S.people || 'Thiệp mời dành cho {so} người').split('{so}').join(g.soNguoi) }) : null,
+      gateNote(p, false),
       S.intro ? h('p', { class: 'rsvp-intro-text', text: S.intro }) : null,
       s.luc ? h('p', { class: 'rsvp-intro-saved', text: 'Bạn đã gửi xác nhận lúc ' + timeLabel(s.luc) + '. Gửi lại sẽ thay câu trả lời cũ.' }) : null
     ]);
@@ -1464,6 +1524,7 @@
         sending = false;
         submit.disabled = false;
         submit.textContent = S.submit || r.submitText;
+        if (popup === p) setLocked(false);
         formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.';
       });
     });
@@ -1532,6 +1593,7 @@
       h('p', { class: 'rsvp-guest-greeting', text: S.greeting || 'Trân trọng kính mời' }),
       h('p', { class: 'rsvp-guest-name', text: groomName + ' & ' + brideName }),
       h('p', { class: 'rsvp-guest-event' }, lines(eventLine())),
+      gateNote(p, true),
       S.intro ? h('p', { class: 'rsvp-intro-text', text: S.intro }) : null,
       s.luc ? h('p', { class: 'rsvp-intro-saved', text: 'Đã gửi xác nhận lúc ' + timeLabel(s.luc) + '. Gửi lại sẽ thay câu trả lời cũ.' }) : null
     ]);
@@ -1595,6 +1657,7 @@
         sending = false;
         submit.disabled = false;
         submit.textContent = S.submit || r.submitText;
+        if (popup === p) setLocked(false);
         formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.';
       });
     });
