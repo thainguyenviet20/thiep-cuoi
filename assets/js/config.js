@@ -178,7 +178,7 @@ window.THIEP_CONFIG = {
     // Link web app Apps Script, kết thúc bằng /exec (dán thêm vào ô B26 tab Cấu hình để dễ tìm lại).
     // Bắt buộc cho link riêng có mã và thiệp phụ huynh. Để trống: link riêng chỉ hiện "Quý Khách",
     // link chung mở Google Form, thiệp phụ huynh bấm gửi chỉ báo "chế độ xem mẫu thiệp".
-    endpoint: '',
+    endpoint: 'https://script.google.com/macros/s/AKfycbwskzOWxrqIAdMCYlswLoekh9_X8XF3N1Giw9-RwF3D96bAKYai6XT9r6KQdL7TA_xX/exec',
     // Link Google Form (ô B24 tab Cấu hình của bảng tính). Có link thì dưới nút gửi hiện
     // "Hoặc điền bằng Google Form". Nếu endpoint để trống, nút Xác nhận tham dự mở thẳng Google Form.
     formUrl: 'https://forms.gle/q4F7ZPSMn8Q7hzsT7',
