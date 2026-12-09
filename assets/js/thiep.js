@@ -1278,8 +1278,9 @@
     var mode = rsvpMode();
     if (mode === 'khach' && guest.data && guest.data.traLoi) {
       var S = r.screen || {};
+      var soDen = guest.data.traLoi.soNguoi || guest.data.soNguoi;
       return guest.data.traLoi.thamDu === 'co'
-        ? (S.statusYes || 'Bạn đã xác nhận sẽ đến{so}.').split('{so}').join(guest.data.soNguoi > 1 ? ' (' + guest.data.soNguoi + ' người)' : '')
+        ? (S.statusYes || 'Bạn đã xác nhận sẽ đến{so}.').split('{so}').join(soDen > 1 ? ' (' + soDen + ' người)' : '')
         : S.statusNo || 'Bạn đã báo không đến được.';
     }
     if (mode === 'phuHuynh') {
@@ -1438,25 +1439,32 @@
     var quick = r.quick || {};
     var asks = { xe: !!(quick.xe && g.coXe), donDau: !!(quick.donDau && g.donDau) };
     var s = start || {};
-    var st = { thamDu: s.thamDu || '', xe: s.xe || '', donDau: s.donDau || '' };
+    // Số người: chọn sẵn theo cột Số người mời (hoặc câu trả lời cũ), khách đổi được
+    var soMoi = Math.max(1, parseInt(g.soNguoi, 10) || 1);
+    var st = { thamDu: s.thamDu || '', so: String(s.soNguoi || soMoi), xe: s.xe || '', donDau: s.donDau || '' };
     var tried = false;
     var sending = false;
     var first = true;
 
     function pick(key) { return function (v) { st[key] = v; update(); }; }
     function yesNo(q) { return [{ value: 'co', text: q.yes }, { value: 'khong', text: q.no }]; }
+    var counts = [];
+    for (var i = 1; i <= Math.max(S.countMax || 6, soMoi, +st.so); i++) counts.push({ value: String(i), text: i + ' người' });
     var groups = {
       thamDu: pickGroup([{ value: 'co', text: S.yes || 'Sẽ đến' }, { value: 'khong', text: S.no || 'Không đến được' }], 'answer', pick('thamDu'), 'rsvp-q-thamDu'),
+      so: pickGroup(counts, 'chip', pick('so'), 'rsvp-q-so'),
       xe: pickGroup(yesNo(Q.xeThue), 'option', pick('xe'), 'rsvp-q-xe'),
       donDau: pickGroup(yesNo(Q.donDau), 'option', pick('donDau'), 'rsvp-q-donDau')
     };
     var cards = {
       thamDu: qCard('thamDu', S.question || Q.thamDu.label, null, groups.thamDu.el),
+      so: qCard('so', S.countLabel || 'Bạn đi mấy người?', S.countHint, groups.so.el),
       xe: qCard('xe', Q.xeThue.label, carHint(g.nhom), groups.xe.el, { note: true }),
       donDau: qCard('donDau', Q.donDau.label, Q.donDau.hint, groups.donDau.el, { note: true })
     };
     var more = h('div', { class: 'rsvp-more', hidden: true }, [
       h('p', { class: 'rsvp-section-title', text: r.moreTitle }),
+      cards.so.el,
       asks.xe ? cards.xe.el : null,
       asks.donDau ? cards.donDau.el : null
     ]);
@@ -1477,6 +1485,7 @@
       var out = [];
       if (!st.thamDu) out.push('thamDu');
       if (st.thamDu === 'co') {
+        if (!st.so) out.push('so');
         if (asks.xe && !st.xe) out.push('xe');
         if (asks.donDau && !st.donDau) out.push('donDau');
       }
@@ -1484,7 +1493,7 @@
     }
     function update() {
       Object.keys(groups).forEach(function (k) { groups[k].set(st[k]); });
-      revealBox(more, st.thamDu === 'co' && (asks.xe || asks.donDau), !first);
+      revealBox(more, st.thamDu === 'co', !first);
       var miss = missing();
       Object.keys(cards).forEach(function (k) {
         var bad = tried && miss.indexOf(k) >= 0;
@@ -1505,6 +1514,7 @@
       var data = {
         k: GUEST_CODE,
         thamDu: st.thamDu,
+        soNguoi: den ? st.so : '',
         xeThue: den && asks.xe ? st.xe : '',
         donDau: den && asks.donDau ? st.donDau : '',
         web: trap.value
@@ -1515,6 +1525,7 @@
       formError.textContent = '';
       sendRsvp(r.endpoint, data).then(function (out) {
         var rec = out && out.traLoi ? out.traLoi : { thamDu: data.thamDu, xe: data.xeThue, donDau: data.donDau, luc: Date.now() };
+        if (den && !rec.soNguoi) rec.soNguoi = +data.soNguoi;
         guest.data.traLoi = rec;
         writeStore(GUEST_KEY, guest.data);
         refreshRsvpSection();
@@ -1542,7 +1553,7 @@
     function coKhong(v) { return v === 'co' ? 'Có' : 'Không'; }
     var rows = [['Đến dự', den ? 'Có' : 'Không']];
     if (den) {
-      rows.push(['Số người', g.soNguoi + ' người']);
+      rows.push(['Số người', (rec.soNguoi || g.soNguoi) + ' người']);
       if (rec.xe) rows.push(['Đi xe thuê', coKhong(rec.xe)]);
       if (rec.donDau) rows.push(['Đi đón dâu', coKhong(rec.donDau)]);
     }

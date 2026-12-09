@@ -140,6 +140,11 @@ window.THIEP_CONFIG = {
     screen: {
       greeting: 'Thân mời',
       people: 'Thiệp mời dành cho {so} người',
+      // Câu chọn số người, hiện khi bấm Sẽ đến. Chọn sẵn theo cột Số người mời, khách đổi được (tối đa countMax,
+      // hoặc nhiều hơn nếu Số người mời lớn hơn)
+      countLabel: 'Bạn đi mấy người?',
+      countHint: 'Tính cả bạn.',
+      countMax: 6,
       intro: '',
       question: 'Bạn sẽ đến chung vui chứ?',
       yes: 'Sẽ đến',
@@ -148,7 +153,7 @@ window.THIEP_CONFIG = {
       loading: 'Đang mở thiệp của bạn...',
       loadError: 'Chưa tải được thông tin.\nBạn kiểm tra mạng rồi thử lại nhé.',
       notFound: 'Link mời này chưa đúng.\nBạn nhắn cô dâu chú rể gửi lại link giúp nhé.',
-      // Dòng trạng thái ở phần Xác nhận tham dự trên trang. {so} = " (2 người)" khi mời từ 2 người.
+      // Dòng trạng thái ở phần Xác nhận tham dự trên trang. {so} = " (2 người)" khi khách chọn đi từ 2 người.
       statusYes: 'Bạn đã xác nhận sẽ đến{so}.\nHẹn gặp bạn ở tiệc cưới!',
       statusNo: 'Bạn đã báo không đến được.\nCảm ơn bạn đã cho chúng mình biết.'
     },
