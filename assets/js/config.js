@@ -325,11 +325,13 @@ window.THIEP_CONFIG = {
   // Nhạc nền: các bài trong "tracks" phát lần lượt, hết bài cuối thì quay lại bài đầu.
   // Mỗi bài: src là file trong assets/music/, start là giây bắt đầu (bỏ đoạn dạo đầu),
   // end là giây chuyển sang bài sau (0 là phát hết bài). Chỉ để một bài thì bài đó lặp lại.
+  // Nhạc lấy từ bản GitHub Pages của thiệp: Cloudflare Pages không trả từng đoạn file (range request),
+  // mà iPhone cần vậy mới phát được nhạc. Thiệp chạy ở Cloudflare, nhạc tải từ GitHub.
   music: {
     tracks: [
-      { src: 'assets/music/i-think-they-call-this-love.m4a', start: 0, end: 0 },
-      { src: 'assets/music/xung-doi-cuoi-thoi.m4a', start: 0, end: 0 },
-      { src: 'assets/music/lo-thuong-nhau.m4a', start: 0, end: 0 }
+      { src: 'https://thainguyenviet20.github.io/thiep-cuoi/assets/music/i-think-they-call-this-love.m4a', start: 0, end: 0 },
+      { src: 'https://thainguyenviet20.github.io/thiep-cuoi/assets/music/xung-doi-cuoi-thoi.m4a', start: 0, end: 0 },
+      { src: 'https://thainguyenviet20.github.io/thiep-cuoi/assets/music/lo-thuong-nhau.m4a', start: 0, end: 0 }
     ],
     autoplay: true
   },
