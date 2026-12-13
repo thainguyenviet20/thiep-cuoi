@@ -405,9 +405,9 @@ window.THIEP_CONFIG = {
       location: {
         name: 'Nhà Văn Hóa Xóm Đường',
         address: 'Thôn Đại Phẩm, Phường Chương Mỹ, TP. Hà Nội',
-        mapQuery: 'Nhà văn hóa Xóm Đường, Đại Phẩm, Chương Mỹ, Hà Nội',
-        // Chưa có link bản đồ nhà gái: để trống thì nút tìm theo mapQuery, không dùng link nhà trai ở trên
-        googleMapUrl: '',
+        mapQuery: '20.903353, 105.697180',
+        googleMapUrl: 'https://maps.app.goo.gl/Z4EghHpbTDmmcG8n9',
+        // Chưa có link Apple Maps: để trống thì nút Apple Maps tìm theo toạ độ mapQuery
         appleMapUrl: ''
       },
       // Tối Thứ bảy không có xe thuê, đón dâu là việc của nhà trai sáng Chủ nhật: khách nhà gái chỉ chọn đến hay không.
