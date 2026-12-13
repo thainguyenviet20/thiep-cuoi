@@ -1838,34 +1838,64 @@
      Nhạc nền
      ============================================================ */
   var music = (function () {
-    var m = C.music;
+    var m = C.music || {};
+    // Danh sách bài (music.tracks), phát lần lượt; cấu hình cũ chỉ có music.src thì là một bài
+    var tracks = (m.tracks && m.tracks.length ? m.tracks : m.src ? [{ src: m.src, start: m.start, end: m.end }] : [])
+      .map(function (t) { return typeof t === 'string' ? { src: t } : t; })
+      .filter(function (t) { return t && t.src; });
     var box = phone.querySelector('.mc-bgm');
-    if (!m || !m.src) {
+    if (!tracks.length) {
       if (box) box.parentNode.removeChild(box);
       return { autoplay: function () {} };
     }
     var button = box.querySelector('.sound');
     var bars = [].slice.call(button.querySelectorAll('span'));
+    // Một thẻ audio cho mọi bài: iPhone chỉ cho phát tiếp không cần chạm khi vẫn là thẻ đã được chạm mở
     var audio = new Audio();
     audio.preload = 'auto';
-    audio.src = m.src;
-    var from = +m.start || 0;
-    var to = +m.end || 0;
+    var idx = 0;
+    var from = 0;
+    var to = 0;
+    var started = false;
+    var failed = 0;
     var userPaused = false;
     var waiting = false;
+
+    function load(i) {
+      idx = i;
+      from = +tracks[i].start || 0;
+      to = +tracks[i].end || 0;
+      audio.src = tracks[i].src;
+    }
+    load(0);
+
+    // Hết bài (hoặc tới giây end): sang bài sau, hết danh sách thì quay lại bài đầu
+    function next() {
+      if (tracks.length > 1) load((idx + 1) % tracks.length);
+      else audio.currentTime = from;
+      play().catch(function () {});
+    }
 
     function setBars(playing) {
       bars.forEach(function (b) { b.classList.toggle('paused', !playing); });
     }
     setBars(false);
-    audio.addEventListener('playing', function () { setBars(true); });
+    audio.addEventListener('playing', function () { started = true; failed = 0; setBars(true); });
     audio.addEventListener('pause', function () { setBars(false); });
-    audio.addEventListener('timeupdate', function () {
-      if (to > from && audio.currentTime >= to) audio.currentTime = from;
+    audio.addEventListener('loadedmetadata', function () {
+      if (from && audio.currentTime < from) {
+        try { audio.currentTime = from; } catch (e) { /* bỏ qua */ }
+      }
     });
-    audio.addEventListener('ended', function () {
-      audio.currentTime = from;
-      play().catch(function () {});
+    audio.addEventListener('timeupdate', function () {
+      if (to > from && audio.currentTime >= to) next();
+    });
+    audio.addEventListener('ended', next);
+    // Bài không tải được (thiếu file, mạng chập chờn): bỏ qua sang bài sau; cả danh sách lỗi thì thôi
+    audio.addEventListener('error', function () {
+      if (++failed >= tracks.length) return;
+      load((idx + 1) % tracks.length);
+      if (started && !userPaused) play().catch(function () {});
     });
 
     function play() {

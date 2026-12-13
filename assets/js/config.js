@@ -317,13 +317,15 @@ window.THIEP_CONFIG = {
     message: 'Cảm ơn vì đã hiện diện trong ngày đặc biệt của chúng tôi.\nMỗi lời chúc và nụ cười của quý vị\nsẽ là kỷ niệm thật đẹp trên hành trình mới.'
   },
 
-  // Nhạc nền: phát từ giây "start", tới giây "end" thì quay lại (lặp đoạn).
-  // Bản mẫu dùng bài "Marry You" trên máy chủ Zenlove (có bản quyền) – nên thay bằng file của bạn,
-  // ví dụ 'assets/music/nhac-nen.mp3'.
+  // Nhạc nền: các bài trong "tracks" phát lần lượt, hết bài cuối thì quay lại bài đầu.
+  // Mỗi bài: src là file trong assets/music/, start là giây bắt đầu (bỏ đoạn dạo đầu),
+  // end là giây chuyển sang bài sau (0 là phát hết bài). Chỉ để một bài thì bài đó lặp lại.
   music: {
-    src: 'https://cdn.zenlove.me/mp3/marry-you-1761882803183-pxhcnzas.mp3',
-    start: 0,
-    end: 230,
+    tracks: [
+      { src: 'assets/music/i-think-they-call-this-love.m4a', start: 0, end: 0 },
+      { src: 'assets/music/xung-doi-cuoi-thoi.m4a', start: 0, end: 0 },
+      { src: 'assets/music/lo-thuong-nhau.m4a', start: 0, end: 0 }
+    ],
     autoplay: true
   },
 
