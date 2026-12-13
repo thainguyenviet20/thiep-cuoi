@@ -1299,6 +1299,20 @@ body { overflow: hidden; background: #fff; }
 .mcard-preview .rsvp-status-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
 .mcard-preview .rsvp-thanks-title { margin: 4px 0 0; color: var(--label-primary); font-size: 17px; font-weight: 500; line-height: 26px; }
 .mcard-preview .rsvp-thanks-desc { color: var(--label-secondary); font-size: 14px; line-height: 22px; }
+/* Dòng trạng thái khi câu trả lời đang được lưu ngầm */
+.mcard-preview .rsvp-save-status {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; padding: 3px 12px;
+  border-radius: 999px; background: rgba(var(--label-primary-rgb), .05);
+  color: var(--label-tertiary); font-size: 12px; line-height: 18px; transition: color .3s ease;
+}
+.mcard-preview .rsvp-save-dot {
+  flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  animation: mc-save-pulse 1s ease-in-out infinite;
+}
+.mcard-preview .rsvp-save-status.is-saved { color: var(--label-secondary); }
+.mcard-preview .rsvp-save-status.is-saved .rsvp-save-dot { animation: none; }
+@keyframes mc-save-pulse { 0%, 100% { opacity: .3; transform: scale(.75); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mcard-preview .rsvp-save-dot { animation: none; } }
 .mcard-preview .rsvp-summary { gap: 10px; padding: 16px; }
 .mcard-preview .rsvp-summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .mcard-preview .rsvp-summary-label { flex-shrink: 0; color: var(--label-secondary); font-size: 14px; font-weight: 400; line-height: 22px; }

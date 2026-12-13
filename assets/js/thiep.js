@@ -821,7 +821,8 @@
   }
 
   // Các thẻ câu hỏi. start: câu trả lời điền sẵn. saved: lần gửi trước, để báo "gửi lại sẽ thay câu trả lời cũ".
-  function renderRsvpForm(start, saved) {
+  // errText: lời báo khi lần gửi trước không thành công.
+  function renderRsvpForm(start, saved, errText) {
     var p = popup;
     var r = C.rsvp;
     var Q = r.questions;
@@ -1016,25 +1017,19 @@
         khachLink: guestName(),
         web: trap.value
       };
+      var rec = {
+        ten: data.ten, nhom: data.nhom, thamDu: data.thamDu, xeThue: data.xeThue,
+        diKem: data.diKem, donDau: data.donDau, khach: data.khachLink, luc: Date.now()
+      };
       sending = true;
-      submit.disabled = true;
-      submit.textContent = 'Đang gửi...';
-      formError.textContent = '';
-      sendRsvp(r.endpoint, data).then(function () {
-        var rec = {
-          ten: data.ten, nhom: data.nhom, thamDu: data.thamDu, xeThue: data.xeThue,
-          diKem: data.diKem, donDau: data.donDau, khach: data.khachLink, luc: Date.now()
-        };
-        saveRsvp(rec);
-        if (popup === p) renderRsvpThanks(rec);
-      }, function (err) {
-        console.error(err);
-        sending = false;
-        submit.disabled = false;
-        submit.textContent = r.submitText;
-        if (popup === p) setLocked(false);
-        formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.' +
-          (r.formUrl && !p.gate ? ' Hoặc điền bằng Google Form ở dưới.' : '');
+      sendQuiet(data, {
+        thanks: function (status) { if (popup === p) renderRsvpThanks(rec, status); },
+        saved: function () { saveRsvp(rec); refreshRsvpSection(); },
+        failed: function () {},
+        retry: function () {
+          renderRsvpForm(rec, saved, 'Chưa gửi được xác nhận, vui lòng bấm Gửi lại.' +
+            (r.formUrl && !popup.gate ? ' Hoặc điền bằng Google Form ở dưới.' : ''));
+        }
       });
     });
 
@@ -1042,10 +1037,11 @@
     p.body.appendChild(form);
     p.inner.scrollTop = 0;
     update();
+    showSendError(p, formError, submit, errText);
   }
 
   // Sau khi gửi: lời cảm ơn, tóm tắt câu trả lời, nút sửa
-  function renderRsvpThanks(rec) {
+  function renderRsvpThanks(rec, status) {
     var p = popup;
     var r = C.rsvp;
     var den = rec.thamDu === 'co';
@@ -1063,7 +1059,8 @@
       rows: rows,
       note: 'Muốn đổi ý, bạn bấm Sửa câu trả lời rồi gửi lại nhé.',
       onEdit: function () { renderRsvpForm(rec, rec); },
-      closeText: p.gate ? 'Xem thiệp' : null
+      closeText: p.gate ? 'Xem thiệp' : null,
+      status: status
     });
   }
 
@@ -1075,7 +1072,8 @@
       h('div', { class: 'rsvp-thanks' }, [
         h('div', { class: 'rsvp-status-icon' }, icon('check20')),
         h('p', { class: 'rsvp-thanks-title', text: o.title }),
-        h('p', { class: 'rsvp-thanks-desc' }, lines(o.desc))
+        h('p', { class: 'rsvp-thanks-desc' }, lines(o.desc)),
+        o.status || null
       ]),
       h('div', { class: 'rsvp-card rsvp-summary' }, o.rows.map(function (row) {
         return h('div', { class: 'rsvp-summary-row' }, [
@@ -1170,6 +1168,8 @@
     getJson(ep + (ep.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(GUEST_CODE), 15000).then(function (out) {
       if (out && out.ok && out.khach) {
         if (switchVersion(out.khach.ban)) return;
+        var mine = guest.mine;
+        if (mine && !(out.khach.traLoi && out.khach.traLoi.luc >= mine.luc)) out.khach.traLoi = mine;
         guest.data = out.khach;
         guest.state = 'ok';
         writeStore(GUEST_KEY, out.khach);
@@ -1430,7 +1430,8 @@
     else renderGuestForm(null);
   }
 
-  function renderGuestForm(start) {
+  // errText: lời báo khi lần gửi trước không thành công
+  function renderGuestForm(start, errText) {
     var p = popup;
     var r = C.rsvp;
     var S = r.screen || {};
@@ -1519,24 +1520,34 @@
         donDau: den && asks.donDau ? st.donDau : '',
         web: trap.value
       };
-      sending = true;
-      submit.disabled = true;
-      submit.textContent = 'Đang gửi...';
-      formError.textContent = '';
-      sendRsvp(r.endpoint, data).then(function (out) {
-        var rec = out && out.traLoi ? out.traLoi : { thamDu: data.thamDu, xe: data.xeThue, donDau: data.donDau, luc: Date.now() };
-        if (den && !rec.soNguoi) rec.soNguoi = +data.soNguoi;
-        guest.data.traLoi = rec;
-        writeStore(GUEST_KEY, guest.data);
+      var prev = guest.data.traLoi || null;
+      var rec = { thamDu: data.thamDu, soNguoi: den ? +data.soNguoi : '', xe: data.xeThue, donDau: data.donDau, luc: Date.now() };
+      // guest.mine: câu trả lời vừa gửi ở lần mở trang này, để tên khách tải về muộn không đè mất
+      function setAnswer(a) {
+        guest.mine = a;
+        if (guest.data) guest.data.traLoi = a;
         refreshRsvpSection();
-        if (popup === p) renderGuestThanks(rec, true);
-      }, function (err) {
-        console.error(err);
-        sending = false;
-        submit.disabled = false;
-        submit.textContent = S.submit || r.submitText;
-        if (popup === p) setLocked(false);
-        formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.';
+      }
+      sending = true;
+      sendQuiet(data, {
+        thanks: function (status) {
+          setAnswer(rec);
+          if (popup === p) renderGuestThanks(rec, true, status);
+        },
+        saved: function (out) {
+          var got = out && out.traLoi ? out.traLoi : rec;
+          if (den && !got.soNguoi) got.soNguoi = rec.soNguoi;
+          setAnswer(got);
+          if (guest.data) writeStore(GUEST_KEY, guest.data);
+        },
+        failed: function () {
+          setAnswer(prev);
+          guest.mine = null;
+        },
+        retry: function () {
+          renderGuestForm({ thamDu: rec.thamDu, soNguoi: rec.soNguoi, xe: rec.xe, donDau: rec.donDau, luc: prev && prev.luc },
+            'Chưa gửi được xác nhận, bạn bấm Gửi lại giúp nhé.');
+        }
       });
     });
 
@@ -1544,9 +1555,10 @@
     add(p.body, h('div', { class: 'rsvp-form' }, [intro, cards.thamDu.el, more, trap, formError, submit]));
     p.inner.scrollTop = 0;
     update();
+    showSendError(p, formError, submit, errText);
   }
 
-  function renderGuestThanks(rec, justSent) {
+  function renderGuestThanks(rec, justSent, status) {
     var r = C.rsvp;
     var g = guest.data;
     var den = rec.thamDu === 'co';
@@ -1563,12 +1575,14 @@
       rows: rows,
       note: 'Muốn đổi ý, bạn bấm Sửa câu trả lời rồi gửi lại nhé.',
       onEdit: function () { renderGuestForm(rec); },
-      closeText: 'Xem thiệp'
+      closeText: 'Xem thiệp',
+      status: status
     });
   }
 
   // Thiệp phụ huynh: gõ tên, chọn đến hay không, chọn số người
-  function renderParentForm(start) {
+  // errText: lời báo khi lần gửi trước không thành công
+  function renderParentForm(start, errText) {
     var p = popup;
     var r = C.rsvp;
     var S = r.parentScreen || {};
@@ -1654,22 +1668,17 @@
         loai: 'phuHuynh', buoi: r.buoi || '', id: deviceId(),
         ten: st.ten.replace(/\s+/g, ' ').trim(), thamDu: st.thamDu, soNguoi: den ? st.so : '', web: trap.value
       };
+      var prevLuc = s.luc;
+      var rec = { ten: data.ten, thamDu: data.thamDu, so: den ? +st.so : 0, luc: Date.now() };
       sending = true;
-      submit.disabled = true;
-      submit.textContent = 'Đang gửi...';
-      formError.textContent = '';
-      sendRsvp(r.endpoint, data).then(function () {
-        var rec = { ten: data.ten, thamDu: data.thamDu, so: den ? +st.so : 0, luc: Date.now() };
-        writeStore(parentKey(), rec);
-        refreshRsvpSection();
-        if (popup === p) renderParentThanks(rec, true);
-      }, function (err) {
-        console.error(err);
-        sending = false;
-        submit.disabled = false;
-        submit.textContent = S.submit || r.submitText;
-        if (popup === p) setLocked(false);
-        formError.textContent = 'Gửi xác nhận thất bại, vui lòng thử lại.';
+      sendQuiet(data, {
+        thanks: function (status) { if (popup === p) renderParentThanks(rec, true, status); },
+        saved: function () { writeStore(parentKey(), rec); refreshRsvpSection(); },
+        failed: function () {},
+        retry: function () {
+          renderParentForm({ ten: rec.ten, thamDu: rec.thamDu, so: rec.so, luc: prevLuc },
+            'Chưa gửi được xác nhận, Quý khách vui lòng bấm Gửi lại.');
+        }
       });
     });
 
@@ -1677,9 +1686,10 @@
     add(p.body, h('div', { class: 'rsvp-form' }, [intro, cards.ten.el, cards.thamDu.el, more, trap, formError, submit]));
     p.inner.scrollTop = 0;
     update();
+    showSendError(p, formError, submit, errText);
   }
 
-  function renderParentThanks(rec, justSent) {
+  function renderParentThanks(rec, justSent, status) {
     var S = C.rsvp.parentScreen || {};
     var den = rec.thamDu === 'co';
     var rows = [['Tên', rec.ten], ['Đến dự', den ? 'Có' : 'Không']];
@@ -1690,7 +1700,8 @@
       rows: rows,
       note: S.editNote || 'Muốn đổi ý, Quý khách bấm Sửa câu trả lời rồi gửi lại.',
       onEdit: function () { renderParentForm(rec); },
-      closeText: 'Xem thiệp'
+      closeText: 'Xem thiệp',
+      status: status
     });
   }
 
@@ -1698,6 +1709,43 @@
   if (rsvpMode() === 'khach') {
     guest.data = readStore(GUEST_KEY);
     loadGuest();
+  }
+
+  // Gửi ngầm cho nhanh: web app cần vài giây mới trả lời, nên bấm Gửi là hiện ngay màn cảm ơn kèm dòng
+  // "Đang lưu câu trả lời...", gửi xong đổi thành "Đã lưu câu trả lời". Gửi lỗi thì trả lại như trước khi gửi
+  // và mở lại bảng hỏi (kể cả khi khách đã đóng bảng đi xem thiệp) với các lựa chọn vừa bấm để khách gửi lại.
+  // o.thanks(status): vẽ màn cảm ơn, status là dòng trạng thái để đặt vào màn đó. o.saved(out): web app đã ghi.
+  // o.failed(): trả lại như trước khi gửi. o.retry(): vẽ lại bảng hỏi kèm lời báo lỗi.
+  // Khách gửi lại khi lần trước chưa xong: chỉ lần gửi mới nhất được cập nhật màn hình.
+  var sendSeq = 0;
+  function sendQuiet(data, o) {
+    var seq = ++sendSeq;
+    var text = h('span', { text: 'Đang lưu câu trả lời...' });
+    var status = h('p', { class: 'rsvp-save-status', role: 'status' }, [h('span', { class: 'rsvp-save-dot', 'aria-hidden': 'true' }), text]);
+    o.thanks(status);
+    return sendRsvp(C.rsvp.endpoint, data).then(function (out) {
+      if (seq !== sendSeq) return;
+      o.saved(out);
+      status.classList.add('is-saved');
+      text.textContent = 'Đã lưu câu trả lời';
+    }, function (err) {
+      console.error(err);
+      if (seq !== sendSeq) return;
+      o.failed();
+      (function reopen() {
+        if (seq !== sendSeq) return;
+        if (popup && popup.closing) { setTimeout(reopen, 500); return; }
+        if (!popup) openRsvp(false, false);
+        if (popup) o.retry();
+      })();
+    });
+  }
+
+  // Bảng hỏi vẽ lại sau lần gửi lỗi: hiện lời báo ngay trên nút Gửi và cuộn tới đó
+  function showSendError(p, formError, submit, errText) {
+    if (!errText) return;
+    formError.textContent = errText;
+    setTimeout(function () { if (submit.isConnected) scrollToEl(p, formError); }, 60);
   }
 
   // Gửi JSON dưới dạng text/plain để trình duyệt không phải hỏi trước (preflight): hợp với Google Apps Script.
