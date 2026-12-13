@@ -1846,7 +1846,7 @@
     var box = phone.querySelector('.mc-bgm');
     if (!tracks.length) {
       if (box) box.parentNode.removeChild(box);
-      return { autoplay: function () {} };
+      return { enabled: false, autoplay: function () {}, start: function () {} };
     }
     var button = box.querySelector('.sound');
     var bars = [].slice.call(button.querySelectorAll('span'));
@@ -1937,9 +1937,21 @@
     if (m.autoplay) startWaiting();
 
     return {
+      enabled: true,
+      auto: !!m.autoplay,
       autoplay: function () {
         if (!m.autoplay || userPaused || !audio.paused) return;
         play().then(stopWaiting, startWaiting);
+      },
+      // Thử phát (màn mở đầu dùng để biết trình duyệt có cho tự phát không): thành công thì resolve, bị chặn thì reject
+      tryPlay: function () {
+        if (userPaused || !audio.paused) return Promise.resolve();
+        return play().then(stopWaiting);
+      },
+      // Gọi trong lúc khách chạm (màn "Chạm để mở thiệp")
+      start: function () {
+        if (userPaused || !audio.paused) return;
+        play().then(stopWaiting, function () {});
       }
     };
   })();
@@ -1955,12 +1967,21 @@
     var img1 = h('img', { class: 'img01', src: o.image1, alt: '' });
     var img2 = h('img', { class: 'img02', src: o.image2, alt: '' });
     var textBox = h('div', { class: 'opening-text' });
+    // Điện thoại chặn phát nhạc khi khách chưa chạm màn hình: dừng ở ảnh đầu, chạm một lần thì nhạc và hoạt hình cùng chạy
+    var waitTap = o.tapToOpen !== false && music.enabled && music.auto;
+    var tapBox = waitTap ? h('div', { class: 'opening-tap', 'aria-hidden': 'true' }, [
+      h('span', { class: 'tap-ring' }, icon('musicNote')),
+      h('span', { class: 'tap-text', text: o.tapText || 'Chạm để mở thiệp' })
+    ]) : null;
     var overlay = h('div', { class: 'mc-opening-v2 overlay-color-purple' }, [
       skip,
       h('div', { class: 'opening-bg' },
         h('div', { class: 'bg-div' }, [h('div', { class: 'overlay-div' }), img2, img1])),
-      textBox
+      textBox,
+      tapBox
     ]);
+    // Đang chờ chạm: ẩn chữ động của mở đầu để không đè dòng "Chạm để mở thiệp"
+    if (waitTap) overlay.classList.add('cho-mo');
     preview.insertBefore(overlay, preview.firstChild);
 
     var anim = null;
@@ -1986,6 +2007,7 @@
     function begin() {
       if (started || finished) return;
       started = true;
+      overlay.classList.remove('cho-cham', 'cho-mo');
       overlay.classList.add('keys');
       if (anim) anim.play();
       endTimer = setTimeout(finish, 5300); // hoạt hình dài 5s, gỡ lớp mở đầu ở khoảng 5,3s
@@ -2007,9 +2029,28 @@
         img.addEventListener('error', resolve);
       });
     }
-    Promise.all([loaded(img1), loaded(img2)]).then(begin);
-    setTimeout(begin, 4000);
+    var ready = false;
+    function onReady() {
+      if (ready || started || finished) return;
+      ready = true;
+      if (!waitTap) { begin(); return; }
+      // Trình duyệt cho tự phát nhạc thì chạy luôn; bị chặn (hoặc nhạc tải lâu) thì hiện "Chạm để mở thiệp"
+      var hintTimer = setTimeout(showTap, 1200);
+      music.tryPlay().then(function () { clearTimeout(hintTimer); begin(); }, function () { clearTimeout(hintTimer); showTap(); });
+    }
+    function showTap() {
+      if (!started && !finished) overlay.classList.add('cho-cham');
+    }
+    Promise.all([loaded(img1), loaded(img2)]).then(onReady);
+    setTimeout(onReady, 4000);
     skip.addEventListener('click', finish);
+    if (waitTap) {
+      overlay.addEventListener('click', function (e) {
+        if (skip.contains(e.target)) return;
+        music.start();
+        begin();
+      });
+    }
   }
 
   /* ============================================================

@@ -255,6 +255,61 @@ body { overflow: hidden; background: #fff; }
 @keyframes mc-op2-scale-up { 0%, 40% { transform: scale(1); } to { transform: scale(1.15); } }
 @keyframes mc-op2-scale-up-img { 0%, 74% { opacity: 1; } 80%, to { opacity: 0; } }
 @keyframes mc-op2-overlay { 0%, 25.3% { opacity: .4; } 40.3% { opacity: 1; } 44%, 80% { opacity: .4; } 84.7% { opacity: 1; } to { opacity: 0; } }
+/* "Chạm để mở thiệp": hiện khi trình duyệt chặn tự phát nhạc, ẩn khi hoạt hình bắt đầu */
+.mcard-preview .mc-opening-v2.cho-cham { cursor: pointer; }
+.mcard-preview .mc-opening-v2 .opening-text { transition: opacity .5s ease; }
+.mcard-preview .mc-opening-v2.cho-mo .opening-text { opacity: 0; transition: none; }
+.mcard-preview .mc-opening-v2 .opening-tap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 120px 0 17%;
+  background: linear-gradient(to top, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.mcard-preview .mc-opening-v2.cho-cham .opening-tap { opacity: 1; transform: none; }
+.mcard-preview .mc-opening-v2 .opening-tap .tap-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .18);
+}
+.mcard-preview .mc-opening-v2 .opening-tap .tap-ring::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 50%;
+  animation: mc-tap-ring 2s ease-out infinite;
+}
+.mcard-preview .mc-opening-v2 .opening-tap .tap-text {
+  font-family: Jost, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
+@keyframes mc-tap-ring { 0% { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mcard-preview .mc-opening-v2 .opening-tap .tap-ring::after { animation: none; }
+}
 @keyframes mc-op2-whole-wrap { 0%, 84.7% { opacity: 1; } 94.7% { opacity: .3; } to { opacity: 0; } }
 
 /* ============================================================

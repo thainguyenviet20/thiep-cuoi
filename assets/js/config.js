@@ -37,7 +37,12 @@ window.THIEP_CONFIG = {
   opening: {
     enabled: true,
     image1: 'assets/photos/mo-dau-1.jpg',
-    image2: 'assets/photos/mo-dau-2.jpg'
+    image2: 'assets/photos/mo-dau-2.jpg',
+    // Điện thoại không cho phát nhạc khi khách chưa chạm màn hình. true: màn mở đầu dừng ở ảnh đầu với dòng tapText,
+    // khách chạm một lần thì nhạc và hoạt hình cùng chạy (trình duyệt cho tự phát thì chạy luôn, không chờ).
+    // false: hoạt hình tự chạy, nhạc lên ở lần chạm đầu tiên.
+    tapToOpen: true,
+    tapText: 'Chạm để mở thiệp'
   },
 
   // Màn chính
