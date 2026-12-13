@@ -283,9 +283,10 @@ body { overflow: hidden; background: #fff; }
   right: 0;
   bottom: 0;
   z-index: 1;
-  height: 42%;
+  height: 48%;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .42));
+  /* Đậm hơn ở đáy để tên và ngày đọc rõ cả khi ảnh màn chính là váy trắng */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .25) 45%, rgba(0, 0, 0, .55));
 }
 .mcard-preview .main-design-v38 .content { position: relative; z-index: 2; width: 100%; }
 .mcard-preview .main-design-v38 .content,
@@ -331,7 +332,7 @@ body { overflow: hidden; background: #fff; }
   white-space: nowrap;
 }
 .mcard-preview .main-design-v38 .date,
-.mcard-preview .main-design-v38 .name-section .names { color: #fff; font-weight: 500; text-align: center; }
+.mcard-preview .main-design-v38 .name-section .names { color: #fff; font-weight: 500; text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
 .mcard-preview .main-design-v38 .date {
   position: relative;
   flex-shrink: 0;
