@@ -136,7 +136,9 @@ window.THIEP_CONFIG = {
     // Bắt buộc xác nhận xong mới xem tiếp thiệp: bảng tự hiện sau màn mở đầu, không có nút đóng cho tới khi gửi xong.
     // khach = link riêng có mã, phuHuynh = thiệp phụ huynh, form = link chung (form đầy đủ). Đặt false để khách đóng được.
     // Không chặn khách khi có trục trặc: link sai mã hoặc lỗi mạng thì bảng tự đóng; gửi thất bại thì nút đóng hiện lại.
-    required: { khach: true, phuHuynh: true, form: true },
+    // Thiệp phụ huynh không bắt buộc và cũng không tự hiện bảng (autoOpen: false trong versions PH7, PHCN):
+    // người lớn tuổi mở ra là xem được ngay, ai muốn xác nhận thì bấm nút Xác nhận tham dự trong thiệp.
+    required: { khach: true, phuHuynh: false, form: true },
     // Dòng nhắc trên bảng khi bắt buộc (thiệp phụ huynh dùng parentScreen.requiredNote)
     requiredNote: 'Bạn xác nhận giúp chúng mình trước nhé, gửi xong là xem được toàn bộ thiệp.\nĐổi ý thì sửa lại lúc nào cũng được.',
     // Hỏi nhanh sau khi khách bấm Sẽ đến. Câu xe chỉ hỏi nhóm trong questions.nhom.carGroups.
@@ -374,6 +376,7 @@ window.THIEP_CONFIG = {
       rsvp: {
         mode: 'phuHuynh',
         buoi: 'T7',
+        autoOpen: false,
         description: 'Kính mong Quý khách xác nhận tham dự\nđể gia đình chuẩn bị chu đáo hơn.'
       }
     },
@@ -382,6 +385,7 @@ window.THIEP_CONFIG = {
       rsvp: {
         mode: 'phuHuynh',
         buoi: 'CN',
+        autoOpen: false,
         description: 'Kính mong Quý khách xác nhận tham dự\nđể gia đình chuẩn bị chu đáo hơn.'
       }
     },
