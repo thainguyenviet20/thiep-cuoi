@@ -359,6 +359,8 @@ window.THIEP_CONFIG = {
   versions: {
     // Thiệp phụ huynh, tiệc tối Thứ bảy ở nhà trai. Link: ...?ban=PH7
     PH7: {
+      // Thiệp phụ huynh không hiện số tài khoản (phần Thông tin mừng cưới)
+      gift: { show: false },
       wedding: { date: '2027-01-02', time: '16:00' },
       ceremonies: {
         items: [
@@ -382,6 +384,7 @@ window.THIEP_CONFIG = {
     },
     // Thiệp phụ huynh, tiệc trưa Chủ nhật ở nhà trai. Link: ...?ban=PHCN
     PHCN: {
+      gift: { show: false },
       rsvp: {
         mode: 'phuHuynh',
         buoi: 'CN',
