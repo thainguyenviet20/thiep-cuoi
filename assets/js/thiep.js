@@ -1262,6 +1262,34 @@
 
   function parentKey() { return 'thiep-phu-huynh:' + (C.rsvp.buoi || ''); }
 
+  // Thiệp phụ huynh: máy này đã trả lời thì hỏi lại bảng tính mỗi lần mở thiệp. Dòng của máy này đã bị xóa
+  // trong bảng tính thì quên câu trả lời trên máy (phần Xác nhận tham dự trở lại như chưa trả lời);
+  // dòng bị sửa tay thì hiện theo bảng tính. Mất mạng, hay web app bản cũ chưa biết câu hỏi này thì giữ nguyên.
+  function checkParent() {
+    var r = C.rsvp;
+    var local = readStore(parentKey());
+    if (!local || !r.endpoint) return;
+    var seq = sendSeq || 0;
+    var ep = r.endpoint;
+    getJson(ep + (ep.indexOf('?') >= 0 ? '&' : '?') + 'ph=' + encodeURIComponent(deviceId()) +
+      '&buoi=' + encodeURIComponent(r.buoi || ''), 15000).then(function (out) {
+      if (!out || !out.ok || !('phuHuynh' in out)) return;
+      if ((sendSeq || 0) !== seq) return;                  // khách vừa gửi câu trả lời mới trong lúc chờ
+      var now = readStore(parentKey());
+      if (!now || now.luc !== local.luc) return;
+      var sv = out.phuHuynh;
+      var rec = sv ? { ten: sv.ten || now.ten, thamDu: sv.thamDu, so: sv.so, luc: sv.luc || now.luc } : null;
+      if (rec) writeStore(parentKey(), rec);
+      else dropStore(parentKey());
+      refreshRsvpSection();
+      // Bảng đang mở và đang hiện câu trả lời cũ thì hiện lại theo bảng tính
+      if (popup && !popup.closing && rsvpMode() === 'phuHuynh' && popup.body.querySelector('.rsvp-thanks')) {
+        if (rec) renderParentThanks(rec, false);
+        else renderParentForm(null);
+      }
+    }, function () { /* mất mạng: giữ câu trả lời trên máy */ });
+  }
+
   // Mã ngẫu nhiên của máy: gửi lại từ cùng máy thì bảng tính thay dòng cũ, không đếm trùng
   function deviceId() {
     var id = readStore('thiep-may');
@@ -1709,6 +1737,8 @@
   if (rsvpMode() === 'khach') {
     guest.data = readStore(GUEST_KEY);
     loadGuest();
+  } else if (rsvpMode() === 'phuHuynh') {
+    checkParent();
   }
 
   // Gửi ngầm cho nhanh: web app cần vài giây mới trả lời, nên bấm Gửi là hiện ngay màn cảm ơn kèm dòng
