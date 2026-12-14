@@ -270,33 +270,38 @@ window.THIEP_CONFIG = {
   },
 
   // Thư viện ảnh (nên là số chẵn để lưới 2 cột không hở ô). Ảnh thư viện tải sau khi trang đã hiện xong.
+  // Hiện theo thứ tự trong danh sách, 2 ảnh một hàng: xếp theo từng loạt, mỗi loạt số ảnh chẵn để không loạt nào lẻ ra nửa hàng.
   gallery: {
     title: 'Thư viện ảnh cưới',
     photos: [
+      // Ngoại cảnh (10 ảnh)
       'assets/photos/thu-vien-01.jpg',
-      'assets/photos/thu-vien-02.jpg',
-      'assets/photos/thu-vien-03.jpg',
-      'assets/photos/thu-vien-04.jpg',
       'assets/photos/thu-vien-05.jpg',
+      'assets/photos/thu-vien-03.jpg',
       'assets/photos/thu-vien-06.jpg',
-      'assets/photos/thu-vien-07.jpg',
-      'assets/photos/thu-vien-08.jpg',
+      'assets/photos/thu-vien-02.jpg',
       'assets/photos/thu-vien-09.jpg',
+      'assets/photos/thu-vien-04.jpg',
       'assets/photos/thu-vien-10.jpg',
+      'assets/photos/thu-vien-21.jpg',
+      'assets/photos/thu-vien-08.jpg',
+      // Studio nền trắng (6 ảnh)
       'assets/photos/thu-vien-11.jpg',
-      'assets/photos/thu-vien-12.jpg',
       'assets/photos/thu-vien-13.jpg',
       'assets/photos/thu-vien-14.jpg',
       'assets/photos/thu-vien-15.jpg',
       'assets/photos/thu-vien-16.jpg',
+      'assets/photos/thu-vien-12.jpg',
+      // Studio nền xám đậm (6 ảnh)
       'assets/photos/thu-vien-17.jpg',
-      'assets/photos/thu-vien-18.jpg',
       'assets/photos/thu-vien-19.jpg',
+      'assets/photos/thu-vien-18.jpg',
+      'assets/photos/thu-vien-24.jpg',
+      'assets/photos/thu-vien-07.jpg',
       'assets/photos/thu-vien-20.jpg',
-      'assets/photos/thu-vien-21.jpg',
+      // Áo dài nền xanh (2 ảnh)
       'assets/photos/thu-vien-22.jpg',
-      'assets/photos/thu-vien-23.jpg',
-      'assets/photos/thu-vien-24.jpg'
+      'assets/photos/thu-vien-23.jpg'
     ]
   },
 
