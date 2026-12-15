@@ -4,7 +4,7 @@
  *  Đám cưới Việt Thái & Thu Hà, mẫu "Chiều Nâu Điện Ảnh".
  *  Nhạc vẫn là của bản mẫu, chờ thay.
  *
- *  Có 4 bản thiệp trong cùng một trang (xem "guestCodes" và "versions" ở cuối file):
+ *  Có 5 bản thiệp trong cùng một trang (xem "guestCodes" và "versions" ở cuối file):
  *    - Khách có link riêng (lấy ở cột "Link mời riêng" tab Nhà trai hoặc Nhà gái của bảng tính), ví dụ ...?k=TAB3D.
  *      Chữ đầu của mã chọn bản: T = nhà trai, trưa Chủ nhật 03/01; G = nhà gái, tối Thứ bảy 02/01.
  *      Thiệp tự hiện tên khách và bảng xác nhận một chạm ngay sau màn mở đầu.
@@ -12,6 +12,8 @@
  *    - Thiệp phụ huynh trưa Chủ nhật 03/01 ở nhà trai: thêm ?ban=PHCN vào cuối link.
  *      Hai bản phụ huynh không có tên khách: khách tự gõ tên, chọn số người, về tab Phụ huynh mời.
  *    - Link không thêm gì: bản nhà trai trưa Chủ nhật, lời mời "Quý Khách", xác nhận bằng form đầy đủ.
+ *    - Đồng nghiệp công ty và Bạn cấp 2: thêm ?ban=BB. Như link không thêm gì nhưng mở ra xem được ngay,
+ *      không bắt xác nhận trước; form chỉ cho chọn hai nhóm này.
  *  Cần có link web app (rsvp.endpoint) thì link riêng và xác nhận mới chạy.
  * ============================================================
  *
@@ -390,6 +392,24 @@ window.THIEP_CONFIG = {
         buoi: 'CN',
         autoOpen: false,
         description: 'Kính mong Quý khách xác nhận tham dự\nđể gia đình chuẩn bị chu đáo hơn.'
+      }
+    },
+    // Đồng nghiệp công ty và Bạn cấp 2, tiệc trưa Chủ nhật nhà trai. Một link chung cho cả nhóm: ...?ban=BB
+    // Mở ra xem được thiệp ngay, không bắt xác nhận trước và không tự hiện bảng. Nút Xác nhận tham dự trong thiệp
+    // mở form đầy đủ như link không thêm gì, câu Mối thân tình chỉ có hai nhóm này. Câu trả lời về tab Nhà trai.
+    BB: {
+      rsvp: {
+        required: { form: false },
+        questions: {
+          nhom: {
+            options: ['Đồng nghiệp công ty', 'Bạn cấp 2'],
+            // Trong hai nhóm này chỉ Đồng nghiệp công ty có xe thuê
+            carGroups: ['Đồng nghiệp công ty']
+          },
+          xeThue: {
+            hint: 'Xe lăn bánh đúng 8:30 sáng Chủ nhật 03/01, bạn có mặt sớm vài phút nhé.\nĐồng nghiệp công ty: đón tại số 1 Đào Duy Anh, phường Đống Đa, Hà Nội.\nNếu bạn dẫn theo người đi cùng, chúng mình giữ chỗ trên xe cho cả người đó.'
+          }
+        }
       }
     },
     // Nhà gái, tiệc tối Thứ bảy (lễ vu quy). Khách nhà gái dùng link riêng có mã bắt đầu bằng G.
