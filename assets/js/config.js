@@ -445,7 +445,7 @@ window.THIEP_CONFIG = {
       },
       location: {
         name: 'Nhà Văn Hóa Xóm Đường',
-        address: 'Thôn Đại Phẩm, Phường Chương Mỹ, TP. Hà Nội',
+        address: 'TDP Đại Phẩm, Phường Chương Mỹ, TP. Hà Nội',
         mapQuery: '20.903353, 105.697180',
         googleMapUrl: 'https://maps.app.goo.gl/Z4EghHpbTDmmcG8n9',
         // Chưa có link Apple Maps: để trống thì nút Apple Maps tìm theo toạ độ mapQuery
